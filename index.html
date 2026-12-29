@@ -1146,7 +1146,7 @@ function renderCusto() {
     <tr><td>Por unidade, varejo</td>${m.uni.map(v => `<td class="n">${rs(v)}</td>`).join("")}</tr>
     <tr><td>Por quilo, varejo</td>${m.kg.map(v => `<td class="n">${rs(v)}</td>`).join("")}</tr></tbody></table></div>
     <ul class="b s"><li>A margem bruta não é lucro. Faltam a estrutura, a embalagem, o transporte, a comercialização e os tributos.</li>
-    <li>Por que as duas margens são tão diferentes: na venda por unidade, cada flor sai por ${rs(c.emb / c.flEmb)} (embalagem de ${rs(c.emb)} com ${nf(c.flEmb, 0)} flores). Na venda por quilo, uma flor de ${nf(c.massa, 2)} g sai por ${rs(c.kg * c.massa / 1000)}. A conta é a mesma nas duas linhas: preço por flor × flores vendidas (descontada a perda) − custo de 1.000 flores. Para ter a sua margem, digite o seu preço por flor.</li>
+    <li>Por que as duas margens são tão diferentes: na venda por unidade, cada flor sai por ${rs(c.emb / c.flEmb)} (embalagem de ${rs(c.emb)} com ${nf(c.flEmb, 0)} flores). Na venda por quilo, uma flor de ${nf(c.massa, 2)} g sai por ${rs(c.kg * c.massa / 1000)}. A conta é a mesma nas duas linhas: o preço por flor multiplicado pelas flores vendidas (descontada a perda), menos o custo de 1.000 flores. Para ter a sua margem, digite o seu preço por flor.</li>
     <li>O preço de varejo veio de uma única oferta de torenia. O preço que o comprador da sua região paga é o que decide.</li>
     <li>Perda: venda no dia, 0%. Após 7 dias na geladeira, 6% com guardanapo úmido e 90% sem ele.</li></ul>`;
   const boxes = [...$("custoMore").querySelectorAll("details")].map(d => d.open);
