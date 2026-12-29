@@ -234,7 +234,7 @@ body.inicio .hbtns [data-video]{display:none}
 <label for="city">Cidade</label>
 <input id="city" type="search" autocomplete="off" placeholder="Digite para procurar">
 <ul id="sug" class="sug" role="listbox" aria-label="Cidades encontradas"></ul>
-<p class="hint">Não achou? Use uma vizinha ou <button type="button" class="lnk" id="minhaBtn">digite os dados da sua cidade</button>.</p>
+<p class="hint">Não achou a sua cidade? Use uma vizinha. <button type="button" class="lnk" id="minhaBtn">Digite os dados da sua cidade</button>.</p>
 <div id="minhaBox" class="hide">
 <p class="hint">Médias de cada mês (°C), normal 1991–2020 do INMET.</p>
 <div class="scroll"><table id="minhaTab"></table></div>
@@ -291,7 +291,7 @@ body.inicio .hbtns [data-video]{display:none}
 <section id="preco" hidden>
 <p class="q">Por quanto vendo cada flor?</p>
 <div class="row">
-<div><label for="c_precoFlor">Preço por flor (R$)</label><input id="c_precoFlor" type="number" inputmode="decimal" step="0.01" placeholder="opcional"></div>
+<div><label for="c_precoFlor">Preço por flor (R$)</label><input id="c_precoFlor" type="number" inputmode="decimal" step="0.01" placeholder="Opcional"></div>
 <div><label for="c_perda">Perda até a venda (%)</label><input id="c_perda" type="number" inputmode="decimal"></div>
 </div>
 <p class="hint">Deixe o preço em branco se ainda não sabe. Vendeu no dia: perda 0%.</p>
@@ -590,10 +590,14 @@ const num = v => { if (v === "" || v === null || v === undefined) return NaN; re
 const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const mgf = x => x === "" ? "" : Math.abs(x) >= 10 ? nf(x, 1) : Math.abs(x) >= 1 ? nf(x, 2) : nf(x, 3);
 const MESC = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
-const LVL = ["✓ semelhante", "! um pouco diferente", "✗ muito diferente"];
+const LVL = ["✓ Semelhante", "! Um pouco diferente", "✗ Muito diferente"];
+// Primeira letra maiúscula, depois de um símbolo (✓ ! ✗) se houver.
+const cap = s => String(s ?? "").replace(/^([✓!✗⚠·\s]*)(\p{Ll})/u, (m, a, b) => a + b.toUpperCase());
+// Ajustes de texto só na tela (o texto da planilha continua igual nas contas).
+const txtAviso = s => String(s ?? "").replace(/^(\d+) nutriente\(s\)/, (m, n) => n === "1" ? "1 nutriente" : n + " nutrientes").replace(" Veja a coluna Situação.", " Veja a tabela dos 13 nutrientes.");
 const chip = (l, txt) => `<span class="chip v${l}">${esc(txt ?? LVL[l])}</span>`;
 const agLvl = ag => ag === "parecida" ? 0 : String(ag).startsWith("muito") ? 2 : 1;
-const agTxt = ag => (agLvl(ag) === 0 ? "✓ " : agLvl(ag) === 2 ? "✗ " : "! ") + ag;
+const agTxt = ag => (agLvl(ag) === 0 ? "✓ " : agLvl(ag) === 2 ? "✗ " : "! ") + cap(ag);
 const POA = "Porto Alegre, RS";
 const GNOMES = ["N nítrico", "N amoniacal", "P₂O₅", "K₂O", "Ca", "CaO", "Mg", "MgO", "S", "Fe", "Mn", "Zn", "Cu", "B", "Mo"];
 
@@ -601,28 +605,28 @@ let D = null, state = null, saisTot = 0;
 const KEY = window.KEY_CFG || "torenia-planejador-v1";
 
 const PLAN_F = [
-  ["flM2", "Flores colhidas por m² de bancada por semana", "flores por m²", "média da colheita de 2026: 294 flores por m² por dia × 7 (tese, Capítulo VII)"],
-  ["mudasM2", "Mudas por m² de bancada", "mudas por m²", "uma planta por orifício, 0,20 m × 0,11 m (tese)"],
-  ["flHora", "Flores colhidas por hora, por pessoa", "flores por hora", "média de seis sessões, com contagem (Tabela 2 do Capítulo VII)"]];
+  ["flM2", "Flores colhidas por m² de bancada por semana", "flores por m²", "Média da colheita de 2026: 294 flores por m² por dia × 7 (tese, Capítulo VII)"],
+  ["mudasM2", "Mudas por m² de bancada", "mudas por m²", "Uma planta por orifício, 0,20 m × 0,11 m (tese)"],
+  ["flHora", "Flores colhidas por hora, por pessoa", "flores por hora", "Média de seis sessões, com contagem (Tabela 2 do Capítulo VII)"]];
 const CUSTO_F = [
-  ["muda", "Preço da muda", "R$", "nota fiscal, 01/09/2026"],
-  ["flPlanta", "Flores por planta no ciclo", "flores", "média de 12 baldes, oito colheitas (Capítulo V)"],
-  ["litros", "Solução nutritiva a 100% por planta", "L no ciclo", "média de três baldes, sem vazamentos (Capítulo VII, Tabela S3)"],
-  ["sais", "Custo dos sais", "R$ por 1.000 L", "solução de 2026 (aba Sais 2026 da planilha, Tabela S1 do Capítulo VII)"],
+  ["muda", "Preço da muda", "R$", "Nota fiscal, 01/09/2026"],
+  ["flPlanta", "Flores por planta no ciclo", "flores", "Média de 12 baldes, oito colheitas (Capítulo V)"],
+  ["litros", "Solução nutritiva a 100% por planta", "L no ciclo", "Média de três baldes, sem vazamentos (Capítulo VII, Tabela S3)"],
+  ["sais", "Custo dos sais", "R$ por 1.000 L", "Solução de 2026 (aba Sais 2026 da planilha, Tabela S1 do Capítulo VII)"],
   ["potencia", "Potência das bombas", "W", "12 eletrobombas de 34 W, uma por parcela"],
   ["horasBomba", "Funcionamento das bombas", "h por dia", "25 ciclos de dia e dois à noite, de 15 min"],
-  ["dias", "Duração do cultivo", "dias", "cultivo de 2026"],
-  ["plantas", "Plantas atendidas pelas bombas", "plantas", "total do experimento"],
-  ["tarifa", "Tarifa de energia", "R$ por kWh", "conta residencial (B1), outubro de 2026. Use a sua conta (total pago ÷ kWh do mês). Na área rural a tarifa costuma ser menor, e quem irriga pode ter desconto em horário combinado com a distribuidora (Portaria MME nº 137/2026); pergunte se o seu NFT se encaixa."],
-  ["segFlor", "Tempo de colheita por flor", "segundos", "seis sessões de uma pessoa, com contagem"],
-  ["hora", "Valor da hora de trabalho", "R$ por h", "salário mínimo de 2027 (R$ 1.743 ÷ 220 h; decreto de 23/12/2026). No RS, o piso regional da agricultura é R$ 1.884,75 (R$ 8,57 por hora). Ou use o que você paga ao seu empregado."],
+  ["dias", "Duração do cultivo", "dias", "Cultivo de 2026"],
+  ["plantas", "Plantas atendidas pelas bombas", "plantas", "Total do experimento"],
+  ["tarifa", "Tarifa de energia", "R$ por kWh", "Conta residencial (B1), outubro de 2026. Use a sua conta (total pago ÷ kWh do mês). Na área rural a tarifa costuma ser menor, e quem irriga pode ter desconto em horário combinado com a distribuidora (Portaria MME nº 137/2026); pergunte se o seu NFT se encaixa."],
+  ["segFlor", "Tempo de colheita por flor", "segundos", "Seis sessões de uma pessoa, com contagem"],
+  ["hora", "Valor da hora de trabalho", "R$ por h", "Salário mínimo de 2027 (R$ 1.743 ÷ 220 h; decreto de 23/12/2026). No RS, o piso regional da agricultura é R$ 1.884,75 (R$ 8,57 por hora). Ou use o que você paga ao seu empregado."],
   ["encargos", "Encargos do empregado contratado", "%", "Conab (2010; 2020)"],
-  ["massa", "Massa fresca de uma flor", "g", "média de 2026 (3.226,2 g ÷ 21.892 flores)"],
-  ["outras", "Outras tarefas do cultivo", "min por dia", "solução, preparo, piso e controle de insetos indesejáveis: 994 min em 25 dias, com 12 reservatórios"]];
+  ["massa", "Massa fresca de uma flor", "g", "Média de 2026 (3.226,2 g ÷ 21.892 flores)"],
+  ["outras", "Outras tarefas do cultivo", "min por dia", "Solução, preparo, piso e controle de insetos indesejáveis: 994 min em 25 dias, com 12 reservatórios"]];
 const VAREJO_F = [
-  ["emb", "Preço da embalagem no varejo", "R$", "oferta de torenia fresca, dezembro de 2026 (Apêndice H)"],
+  ["emb", "Preço da embalagem no varejo", "R$", "Oferta de torenia fresca, dezembro de 2026 (Apêndice H)"],
   ["flEmb", "Flores na embalagem", "flores", ""],
-  ["kg", "Preço por quilo no varejo", "R$ por kg", "menor preço do varejo por massa, dezembro de 2026 (Apêndice H)"]];
+  ["kg", "Preço por quilo no varejo", "R$ por kg", "Menor preço do varejo por massa, dezembro de 2026 (Apêndice H)"]];
 
 function defaults() {
   return {
@@ -883,12 +887,12 @@ function luzBloco(r) {
   if (!modo || !r.temOk) return "";
   const e = r.esc;
   if (!r.luzCompleta) return `<p class="luz1">Luz do sol e comprimento do dia: sem dados para esta cidade.</p>`;
-  const luzTxt = e.AF === "parecida" ? "✓ parecida com a dos nossos cultivos" : e.AF === "menos" ? "! menos luz que nos nossos cultivos" : "! mais luz que nos nossos cultivos";
+  const luzTxt = e.AF === "parecida" ? "✓ Parecida com a dos nossos cultivos" : e.AF === "menos" ? "! Menos luz que nos nossos cultivos" : "! Mais luz que nos nossos cultivos";
   const dia = `${nf(e.AD, 1)} a ${nf(e.AE, 1)} h`;
   if (modo === "linhas") return `<div class="luzL"><p><b>Luz do sol:</b> ${esc(luzTxt)} (${nf(e.AB, 1)} MJ/m² por dia).</p>
     <p><b>Comprimento do dia:</b> ${dia}; nos nossos cultivos, 11,5 a 13,9 h. Efeito não testado.</p></div>`;
   return `<div class="pair luzC"><div><span class="lab">Luz do sol</span><span class="mbig">${nf(e.AB, 1)} MJ/m²</span><span class="s">${esc(luzTxt)}</span></div>
-    <div><span class="lab">Comprimento do dia</span><span class="mbig">${dia}</span><span class="s">nos nossos cultivos, 11,5 a 13,9 h · efeito não testado</span></div></div>`;
+    <div><span class="lab">Comprimento do dia</span><span class="mbig">${dia}</span><span class="s">Nos nossos cultivos, 11,5 a 13,9 h · efeito não testado</span></div></div>`;
 }
 
 // ---------- Colheita ----------
@@ -952,17 +956,17 @@ function renderColheita() {
       <p class="s">Vale a pior das quatro respostas:</p><table><tbody>` +
       pq.map(p => `<tr><td>${esc(p[0])}<br><span class="s">${esc(p[2])}</span></td><td class="n"><b>${esc(p[1])}</b><br>${p[3] === null ? "" : `<span class="s">${LVL[p[3]]}</span>`}</td></tr>`).join("") +
       `</tbody></table>
-      <p class="s">Temperatura: ${esc(e.AM)}. Luz: ${AI8 ? esc(e.AF === "parecida" ? "parecida" : e.AF + " luz") : "sem dados"}. Comprimento do dia (efeito não testado): ${AI8 ? `${nf(e.AD, 1)} a ${nf(e.AE, 1)} horas` : "-"}; nos nossos cultivos, 11,5 a 13,9 horas.</p>
+      <p class="s">Clima: ${esc(e.AM === "parecida" ? "parecido" : e.AM)}. Luz: ${AI8 ? esc(e.AF === "parecida" ? "parecida" : e.AF + " luz") : "sem dados"}. Comprimento do dia (efeito não testado): ${AI8 ? `${nf(e.AD, 1)} a ${nf(e.AE, 1)} horas` : "-"}; nos nossos cultivos, 11,5 a 13,9 horas.</p>
       <p class="s">Luz: a faixa considera as duas coberturas testadas, que deixaram passar 68% (2025) e 50% (2026). Não chega a ✗ muito diferente porque não testamos com que luz a torenia deixa de produzir; com pouca luz, ela forma menos botões e flores menores (Warner; Erwin, 2005). Comprimento do dia e umidade: o efeito não foi testado, e a página mostra o valor da cidade e o dos nossos cultivos, sem julgar. As datas usam só a temperatura.</p>`));
     extra.push(more("épocas parecidas ao longo do ano", `<table><thead><tr><th>Transplante</th><th>dia 1</th><th>dia 15</th></tr></thead><tbody>` +
       MESC.map((m, i) => { const a = r.std[2 * i], b = r.std[2 * i + 1];
         return `<tr><td>${m}</td><td class="mark${agLvl(a.AG)}">${esc(agTxt(a.AG))}</td><td class="mark${agLvl(b.AG)}">${esc(agTxt(b.AG))}</td></tr>`; }).join("") +
-      `</tbody></table><p class="s">✓ temperatura e luz parecidas com as dos nossos cultivos; ! ao menos uma delas um pouco diferente; ✗ temperatura muito diferente. Só o transplante de setembro em Porto Alegre foi testado. A resposta não garante nem impede o cultivo: aquecimento ou sombreamento na estufa mudam a condição.</p>`));
+      `</tbody></table><p class="s">✓ Temperatura e luz parecidas com as dos nossos cultivos. ! Ao menos uma delas um pouco diferente. ✗ Temperatura muito diferente. Só o transplante de setembro em Porto Alegre foi testado. A resposta não garante nem impede o cultivo: aquecimento ou sombreamento na estufa mudam a condição.</p>`));
     const src = c.src === "minha" ? "valores digitados por você" : c.src === "estimada" ? "estimada pela latitude, longitude e altitude (erro médio de 0,7 °C): confirme com medições da região" : "medida em estação do INMET, de 1991 a 2020";
     const agr = Array.isArray(c.agr) ? `${c.agr[0]} estabelecimentos familiares (${c.agr[1]}% do total), ${c.agr[2]} deles com horticultura e floricultura como atividade principal` : c.agr;
     const med = c.tx.map((v, i) => (v + c.tn[i]) / 2);
     const rowT = (lab, arr, d = 1) => `<tr><td>${lab}</td>${arr.map(v => `<td class="n">${v === "" || v == null || isNaN(v) ? "" : nf(v, d)}</td>`).join("")}</tr>`;
-    extra.push(more("dados desta cidade", `<p class="s"><b>Temperatura:</b> ${esc(src)}.<br><b>Agricultura familiar:</b> ${esc(agr)}.<br><b>Umidade do ar no período (efeito não testado):</b> ${AI8 ? Math.round(e.AC) + "%; nos nossos cultivos, 81 e 84%" : "sem dados"}.</p>
+    extra.push(more("dados desta cidade", `<p class="s"><b>Temperatura:</b> ${esc(cap(src))}.<br><b>Agricultura familiar:</b> ${esc(agr)}.<br><b>Umidade do ar no período (efeito não testado):</b> ${AI8 ? Math.round(e.AC) + "%; nos nossos cultivos, 81 e 84%" : "Sem dados"}.</p>
       <div class="scroll"><table><thead><tr><th>Mês</th>${MESC.map(m => `<th class="n">${m}</th>`).join("")}</tr></thead><tbody>
       ${rowT("Máxima média (°C)", c.tx)}${rowT("Mínima média (°C)", c.tn)}${rowT("Média da cidade (°C)", med, 2)}${rowT("Média de Porto Alegre (°C)", D.poaT, 2)}
       ${r.luzOk ? rowT("Luz do sol na cidade (MJ/m² por dia)", c.rad, 2) : ""}${rowT("Luz do sol em Porto Alegre (MJ/m² por dia)", D.poaR, 2)}</tbody></table></div>`));
@@ -982,7 +986,7 @@ function drawProds() {
     <div class="top"><div><label for="pn${i}">Produto ${i + 1}</label><select id="pn${i}" data-f="nome">${prodOptions(p.nome)}</select></div>
     <button type="button" data-rm="${i}" aria-label="Remover produto ${i + 1}">Remover</button></div>
     <div class="row"><div><label for="pd${i}">Dose (g/1.000 L)</label><input id="pd${i}" data-f="dose" type="number" inputmode="decimal" step="any" value="${esc(p.dose)}"></div>
-    <div><label for="pp${i}">Preço (R$/kg)</label><input id="pp${i}" data-f="preco" type="number" inputmode="decimal" step="any" placeholder="opcional" value="${esc(p.preco)}"></div></div>
+    <div><label for="pp${i}">Preço (R$/kg)</label><input id="pp${i}" data-f="preco" type="number" inputmode="decimal" step="any" placeholder="Opcional" value="${esc(p.preco)}"></div></div>
     <p id="pa${i}"></p></div>`).join("");
   $("addProd").disabled = state.prods.length >= MAXP;
 }
@@ -1013,7 +1017,7 @@ function renderNut() {
   if (r.avisos[0][1].startsWith("Há cálcio")) acao.push("Cálcio com sulfato ou fosfato: use dois estoques (A e B), porque juntos eles precipitam.");
   if (/acima do limite/.test(r.avisos[1][1])) acao.push(r.avisos[1][1]);
   if (/não dissolvem/.test(r.avisos[3][1])) acao.push(r.avisos[3][1]);
-  $("nutOut").innerHTML = `<div class="card"><span class="big">${r.dentro} de 13</span><span class="lab">nutrientes dentro da faixa testada (50% a 125% da solução de 100%)</span>
+  $("nutOut").innerHTML = `<div class="card"><span class="big">${r.dentro} de 13</span><span class="lab">Nutrientes dentro da faixa testada (50% a 125% da solução de 100%)</span>
     ${r.custo !== "" ? `<p class="mid" style="margin-top:12px">${rs(r.custo)} <span class="lab" style="display:inline">por 1.000 L</span></p>` : ""}
     ${fora.length ? `<p style="margin-top:10px">Fora da faixa: ${fora.map(([n, s]) => `${n} (${s.replace(" da faixa", "")})`).join(", ")}.</p>` : ""}</div>` +
     acao.map(a => `<p class="warn">${esc(a)}</p>`).join("") +
@@ -1022,19 +1026,19 @@ function renderNut() {
 }
 function nutMoreHtml(r) {
   const tab = `<table><thead><tr><th>Nutriente</th><th class="n">Seus produtos</th><th class="n">Faixa testada</th></tr></thead><tbody>` +
-    r.res.map(x => `<tr><td>${esc(x.nome)}<br><span class="s">${x.sit ? (x.sit.startsWith("dentro") ? "✓ " : "! ") + esc(x.sit) : ""}</span></td><td class="n">${x.f === "" ? "" : mgf(x.f)}</td><td class="n">${mgf(x.lo)} a ${mgf(x.hi)}<br><span class="s">100%: ${mgf(x.ref)}</span></td></tr>`).join("") +
+    r.res.map(x => `<tr><td>${esc(x.nome)}<br><span class="s">${x.sit ? (x.sit.startsWith("dentro") ? "✓ " : "! ") + esc(cap(x.sit)) : ""}</span></td><td class="n">${x.f === "" ? "" : mgf(x.f)}</td><td class="n">${mgf(x.lo)} a ${mgf(x.hi)}<br><span class="s">100%: ${mgf(x.ref)}</span></td></tr>`).join("") +
     `</tbody></table><p class="s">Em mg/L. Os teores testados vêm dos sais usados nos cultivos (Tabela S20, Capítulo V da tese). Não são a exigência nutricional da torenia, que o estudo não determinou.</p>
     <p class="s">Ressalva da tese: entre 50% e 125%, a produção não diferiu de forma detectável, mas a 50% os dados admitem perda de até 28,8% das flores, e a 50 e 75% as folhas novas amarelaram, com pH mais alto. Entre as testadas, a de 100% é a de menor risco; a de 75% ainda pede novo experimento.</p>`;
-  const av = `<ul class="b s">` + r.avisos.map(([t, x]) => `<li><b>${esc(t)}:</b> ${esc(x)}</li>`).join("") + `</ul>
+  const av = `<ul class="b s">` + r.avisos.map(([t, x]) => `<li><b>${esc(t)}:</b> ${esc(cap(txtAviso(x)))}</li>`).join("") + `</ul>
     <div class="row"><div><label for="estoque">Estoque (vezes)</label><input id="estoque" type="number" inputmode="decimal" value="${esc(state.estoque)}"></div>
     <div><label for="limAm">Limite de amônio (% do N)</label><input id="limAm" type="number" inputmode="decimal" value="${esc(state.limAm)}"></div></div>
     <p class="s">Ex.: 200 = 1 L de estoque para 200 L de solução; serve para o aviso de solubilidade. Na solução testada, o amônio foi 12% do N.</p>`;
-  const cuid = `<ul class="b s"><li><b>Mistura:</b> na solução concentrada, o cálcio não deve ser misturado com sulfatos nem com fosfatos, porque precipita. Use recipientes separados.</li>
-    <li><b>Rótulo:</b> o fósforo e o potássio vêm no rótulo como P₂O₅ e K₂O, e às vezes o cálcio e o magnésio como CaO e MgO. A conta converte: P = P₂O₅ × 0,436; K = K₂O × 0,830; Ca = CaO × 0,715; Mg = MgO × 0,603.</li>
-    <li><b>O que a conta não mostra:</b> o produto também muda o pH, a condutividade elétrica, a fração do nitrogênio como amônio e os íons que o acompanham, como cloreto e sódio.</li>
-    <li><b>Água:</b> a água também fornece nutrientes e sais. A análise da água do local vem antes da formulação.</li>
-    <li><b>Segurança:</b> use luvas e óculos ao pesar e dissolver, como pede a ficha de segurança (FISPQ) de cada produto. O ácido bórico é classificado como tóxico para a reprodução, e o Rexolin CXK contém boro. O boro tem margem estreita entre falta e excesso: confira a dose duas vezes.</li>
-    <li><b>Quem formula:</b> a formulação para cada propriedade cabe ao engenheiro agrônomo.</li></ul>`;
+  const cuid = `<ul class="b s"><li><b>Mistura:</b> Na solução concentrada, o cálcio não deve ser misturado com sulfatos nem com fosfatos, porque precipita. Use recipientes separados.</li>
+    <li><b>Rótulo:</b> O fósforo e o potássio vêm no rótulo como P₂O₅ e K₂O, e às vezes o cálcio e o magnésio como CaO e MgO. A conta converte: P = P₂O₅ × 0,436; K = K₂O × 0,830; Ca = CaO × 0,715; Mg = MgO × 0,603.</li>
+    <li><b>O que a conta não mostra:</b> O produto também muda o pH, a condutividade elétrica, a fração do nitrogênio como amônio e os íons que o acompanham, como cloreto e sódio.</li>
+    <li><b>Água:</b> A água também fornece nutrientes e sais. A análise da água do local vem antes da formulação.</li>
+    <li><b>Segurança:</b> Use luvas e óculos ao pesar e dissolver, como pede a ficha de segurança (FISPQ) de cada produto. O ácido bórico é classificado como tóxico para a reprodução, e o Rexolin CXK contém boro. O boro tem margem estreita entre falta e excesso: confira a dose duas vezes.</li>
+    <li><b>Quem formula:</b> A formulação para cada propriedade cabe ao engenheiro agrônomo.</li></ul>`;
   const lista = `<p class="s">Garantias em % do produto, de rótulos e de páginas de fabricantes e lojas, dez./2026; o * marca as que não vieram de rótulo. Solubilidade aproximada, a 20 °C.</p>` +
     allProds().map(p => `<p><b>${esc(p.nome)}</b> <span class="s">· ${esc(p.grupo)}</span><br><span class="s">${esc(p.g.map((v, i) => v ? GNOMES[i] + " " + String(v).replace(".", ",") + "%" : "").filter(Boolean).join("; "))}${p.sol ? `; solubilidade ${nf(p.sol, 0)} g/L` : ""}. ${esc(p.origem || "Cadastrada por você.")} ${esc(p.aviso)}</span></p>`).join("");
   return more("tabela dos 13 nutrientes", tab) + more("todos os avisos e ajustes", av) + more("cuidados ao trocar de produto", cuid) +
@@ -1061,7 +1065,7 @@ function drawCad() {
     <label for="cadNome">Nome do produto</label><input id="cadNome" type="text" autocomplete="off">
     <div class="row">${GPRINC.map(campo).join("")}</div>
     <details><summary>Mais campos: micronutrientes, CaO, MgO e solubilidade</summary><div><div class="row">${GNOMES.map((_, i) => i).filter(i => !GPRINC.includes(i)).map(campo).join("")}
-    <div><label for="cgSol">Solubilidade (g/L)</label><input id="cgSol" type="number" inputmode="decimal" step="any" placeholder="opcional"></div></div></div></details>
+    <div><label for="cgSol">Solubilidade (g/L)</label><input id="cgSol" type="number" inputmode="decimal" step="any" placeholder="Opcional"></div></div></div></details>
     <button type="button" class="pri" id="cadSalvar" style="margin-top:14px">Cadastrar produto</button>
     <button type="button" class="lnk" id="cadCancelar">Cancelar</button>
     <p id="cadMsg" class="hint" role="status"></p>`;
@@ -1184,7 +1188,7 @@ function resumoPDF() {
       const cal = isPoa ? E.calendario(D, dia, mes, ano) : null, usaCal = cal && cal.emFaixa && cal.linhas[0].datas[0] instanceof Date;
       if (usaCal) { L.push(["Primeira colheita", fd(cal.linhas[0].datas[0])]); L.push(["80% das flores colhidas", fd(cal.linhas[0].datas[3])]); }
       else if (r.temOk && e.AL < 2) { L.push(["Primeira colheita", fd(E.dataColheita(ano, r.L, e.N))]); L.push(["80% das flores colhidas", fd(E.dataColheita(ano, r.L, e.Q))]); }
-      else if (r.temOk) L.push(["Colheita", "sem datas: temperatura muito diferente da dos nossos cultivos"]);
+      else if (r.temOk) L.push(["Colheita", "Sem datas: temperatura muito diferente da dos nossos cultivos"]);
       if (r.temOk) {
         L.push(["Clima comparado com o dos nossos cultivos", semSimb(LVL[e.AL])]);
         if (r.luzCompleta) {
@@ -1205,7 +1209,7 @@ function resumoPDF() {
       L.push(["Nutrientes na faixa testada", `${r.dentro} de 13 (50% a 125% da solução de 100%)`]);
       if (r.custo !== "") L.push(["Custo dos fertilizantes", `${rs(r.custo)} por 1.000 L`]);
       const fora = r.res.map((x, i) => [NCURTO[i], x.sit]).filter(([, s]) => !s.startsWith("dentro"));
-      if (fora.length) L.push(["Fora da faixa", fora.map(([n, s]) => `${n} (${s.replace(" da faixa", "")})`).join(", ")]);
+      if (fora.length) L.push(["Fora da faixa", cap(fora.map(([n, s]) => `${n} (${s.replace(" da faixa", "")})`).join(", "))]);
       if (r.avisos[0][1].startsWith("Há cálcio")) N.push("Cálcio com sulfato ou fosfato: use dois estoques (A e B), porque juntos eles precipitam.");
       if (/acima do limite/.test(r.avisos[1][1])) N.push(r.avisos[1][1]);
       if (/não dissolvem/.test(r.avisos[3][1])) N.push(r.avisos[3][1]);
@@ -1353,13 +1357,13 @@ function fill() {
   const t0 = TABS.includes(h) ? h : (TABS.includes(state.tab) ? state.tab : TABS[0]); state.tab = t0; showTab(t0);
 }
 
-const LIM = {"lim": [["8,7 a 9,4 °C", "muito frio", "Temperatura base: abaixo dela, o desenvolvimento até a flor é considerado nulo. A planilha usa 10 °C.", "Estimativa para a floração da cultivar Clown Blue, em vaso, no outono (8,7 °C) e na primavera (9,4 °C).", "Vaid e Runkle (2013)"], ["14 °C constantes", "muito frio", "20% das plantas morreram.", "Cultivar Clown Blue, em vaso.", "Vaid e Runkle (2013)"], ["17 °C", "frio", "A floração atrasou de 79 a 106% em relação a 23 °C.", "Amplitude da torenia e do amaranto-globoso, as duas espécies sensíveis ao frio do estudo.", "Vaid e Runkle (2013)"], ["16,8 a 20,0 °C no ar externo", "adequada", "As plantas se estabeleceram e floresceram. Com 16,8 °C, a primeira colheita ocorreu 10 dias mais tarde que com 20,0 °C.", "Média do ar externo nos 30 primeiros dias dos cultivos de 2026 e de 2025. Na estufa o ar era mais quente, e as mudas e o manejo diferiram.", "Esta tese, Capítulo V"], ["Cerca de 20 °C", "adequada", "Maior número e maior tamanho de flores.", "Temperatura média, entre 14 e 26 °C testados.", "Vaid, Runkle e Frantz (2014)"], ["25, 30 e 35 °C", "quente", "A formação de botões florais diminuiu: 75% das culturas a 25 °C, 14% a 30 °C e nenhuma a 35 °C.", "Segmentos de caule cultivados in vitro, e não plantas inteiras.", "Tanimoto (1982)"], ["32 °C constantes", "muito quente", "95% menos botões que a 20 °C.", "Com pouca luz (10,5 mol m⁻² dia⁻¹).", "Warner e Erwin (2005)"], ["Máximas acima de 35 °C na estufa", "muito quente", "A redução da produção de flores na última colheita de 2026 coincidiu com 8 dias seguidos acima de 35 °C.", "Em 2025, 11 dias passaram de 35 °C sem queda da produção por dia. A temperatura sozinha não explica o resultado; a idade das plantas pode ter contribuído.", "Esta tese, Capítulo V"]], "soma": [["Primeiros botões florais", 38.0, "Cerca de 4 dias após o transplante.", "Dentro da estufa, em 2025.", "Esta tese, Capítulo II"], ["Primeira colheita", 349.0, "Primeiras flores abertas, aos 32 dias.", "Dentro da estufa, em 2025.", "Esta tese, Capítulo II"], ["Primeira colheita", 313.35, "Usada no calendário e no teste das cidades.", "Ar externo, média de 2025 e 2026.", "Esta tese, Capítulo V"], ["20% das flores colhidas", 515.6, "Usada no calendário e no teste das cidades.", "Ar externo, média de 2025 e 2026.", "Esta tese, Capítulo V"], ["50% das flores colhidas", 621.1, "Usada no calendário e no teste das cidades.", "Ar externo, média de 2025 e 2026.", "Esta tese, Capítulo V"], ["80% das flores colhidas", 729.2, "Usada no calendário e no teste das cidades.", "Ar externo, média de 2025 e 2026.", "Esta tese, Capítulo V"]], "luz": [["10,5 a 17,5", "Com mais luz, aumentaram o número de botões e o diâmetro da flor.", "Estudo com temperaturas constantes.", "Warner e Erwin (2005)"], ["Acima de 17,5", "O número de botões deixou de aumentar.", "Estudo com temperaturas constantes.", "Warner e Erwin (2005)"], ["13,9", "Produção de flores por área semelhante à de 2025.", "Média do cultivo de 2026, com cobertura que deixava passar 50% da luz.", "Esta tese, Capítulo V"], ["24", "Produção de flores por área semelhante à de 2026.", "Média do cultivo de 2025, com cobertura que deixava passar 68% da luz.", "Esta tese, Capítulos I e V"]], "notas": ["Temperatura constante não é o mesmo que máxima do dia: os estudos com temperatura constante não medem o efeito de algumas horas quentes. Na estufa, as máximas passam das do ar externo, usadas em Outra cidade.", "Soma térmica = soma diária de (máxima + mínima) ÷ 2 − 10 °C. Na estufa ela é maior que no ar externo; não misture os dois valores.", "Luz = radiação fotossinteticamente ativa, diferente da radiação solar da aba Outra cidade (medida fora da estufa, em MJ/m² por dia)."]};
+const LIM = {"lim": [["8,7 a 9,4 °C", "muito frio", "Temperatura base: abaixo dela, o desenvolvimento até a flor é considerado nulo. A página usa 10 °C.", "Estimativa para a floração da cultivar Clown Blue, em vaso, no outono (8,7 °C) e na primavera (9,4 °C).", "Vaid e Runkle (2013)"], ["14 °C constantes", "muito frio", "20% das plantas morreram.", "Cultivar Clown Blue, em vaso.", "Vaid e Runkle (2013)"], ["17 °C", "frio", "A floração atrasou de 79 a 106% em relação a 23 °C.", "Amplitude da torenia e do amaranto-globoso, as duas espécies sensíveis ao frio do estudo.", "Vaid e Runkle (2013)"], ["16,8 a 20,0 °C no ar externo", "adequada", "As plantas se estabeleceram e floresceram. Com 16,8 °C, a primeira colheita ocorreu 10 dias mais tarde que com 20,0 °C.", "Média do ar externo nos 30 primeiros dias dos cultivos de 2026 e de 2025. Na estufa o ar era mais quente, e as mudas e o manejo diferiram.", "Esta tese, Capítulo V"], ["Cerca de 20 °C", "adequada", "Maior número e maior tamanho de flores.", "Temperatura média, entre 14 e 26 °C testados.", "Vaid, Runkle e Frantz (2014)"], ["25, 30 e 35 °C", "quente", "A formação de botões florais diminuiu: 75% das culturas a 25 °C, 14% a 30 °C e nenhuma a 35 °C.", "Segmentos de caule cultivados in vitro, e não plantas inteiras.", "Tanimoto (1982)"], ["32 °C constantes", "muito quente", "95% menos botões que a 20 °C.", "Com pouca luz (10,5 mol m⁻² dia⁻¹).", "Warner e Erwin (2005)"], ["Máximas acima de 35 °C na estufa", "muito quente", "A redução da produção de flores na última colheita de 2026 coincidiu com 8 dias seguidos acima de 35 °C.", "Em 2025, 11 dias passaram de 35 °C sem queda da produção por dia. A temperatura sozinha não explica o resultado; a idade das plantas pode ter contribuído.", "Esta tese, Capítulo V"]], "soma": [["Primeiros botões florais", 38.0, "Cerca de 4 dias após o transplante.", "Dentro da estufa, em 2025.", "Esta tese, Capítulo II"], ["Primeira colheita", 349.0, "Primeiras flores abertas, aos 32 dias.", "Dentro da estufa, em 2025.", "Esta tese, Capítulo II"], ["Primeira colheita", 313.35, "Usada no calendário e no teste das cidades.", "Ar externo, média de 2025 e 2026.", "Esta tese, Capítulo V"], ["20% das flores colhidas", 515.6, "Usada no calendário e no teste das cidades.", "Ar externo, média de 2025 e 2026.", "Esta tese, Capítulo V"], ["50% das flores colhidas", 621.1, "Usada no calendário e no teste das cidades.", "Ar externo, média de 2025 e 2026.", "Esta tese, Capítulo V"], ["80% das flores colhidas", 729.2, "Usada no calendário e no teste das cidades.", "Ar externo, média de 2025 e 2026.", "Esta tese, Capítulo V"]], "luz": [["10,5 a 17,5", "Com mais luz, aumentaram o número de botões e o diâmetro da flor.", "Estudo com temperaturas constantes.", "Warner e Erwin (2005)"], ["Acima de 17,5", "O número de botões deixou de aumentar.", "Estudo com temperaturas constantes.", "Warner e Erwin (2005)"], ["13,9", "Produção de flores por área semelhante à de 2025.", "Média do cultivo de 2026, com cobertura que deixava passar 50% da luz.", "Esta tese, Capítulo V"], ["24", "Produção de flores por área semelhante à de 2026.", "Média do cultivo de 2025, com cobertura que deixava passar 68% da luz.", "Esta tese, Capítulos I e V"]], "notas": ["Temperatura constante não é o mesmo que máxima do dia: os estudos com temperatura constante não medem o efeito de algumas horas quentes. Na estufa, as máximas passam das do ar externo, usadas na comparação das cidades.", "Soma térmica = soma diária de (máxima + mínima) ÷ 2 − 10 °C. Na estufa ela é maior que no ar externo; não misture os dois valores.", "Luz = radiação fotossinteticamente ativa, diferente da radiação solar usada na comparação das cidades (medida fora da estufa, em MJ/m² por dia)."]};
 
 function drawLimites() {
   const lv = t => /muito/.test(t) ? 2 : t === "adequada" ? 0 : 1;
   const sym = ["✓ ", "! ", "✗ "];
   $("limOut").innerHTML = `<table><tbody>` + LIM.lim.map(([temp, para, efeito]) =>
-    `<tr><td style="width:38%"><b>${esc(temp)}</b><br><span class="chip v${lv(para)}" style="margin-top:4px">${sym[lv(para)] + esc(para)}</span></td><td>${esc(efeito)}</td></tr>`).join("") +
+    `<tr><td style="width:38%"><b>${esc(temp)}</b><br><span class="chip v${lv(para)}" style="margin-top:4px">${sym[lv(para)] + esc(cap(para))}</span></td><td>${esc(efeito)}</td></tr>`).join("") +
     `</tbody></table><p class="hint">${esc(LIM.notas[0])}</p>`;
   $("limMore").innerHTML =
     more("onde cada limite foi observado", LIM.lim.map(([temp, , , cond, fonte]) => `<p><b>${esc(temp)}:</b> <span class="s">${esc(cond)} ${esc(fonte)}.</span></p>`).join("")) +
