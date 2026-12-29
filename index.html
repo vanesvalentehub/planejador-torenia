@@ -606,8 +606,8 @@ let D = null, state = null, saisTot = 0;
 const KEY = window.KEY_CFG || "torenia-planejador-v1";
 
 const PLAN_F = [
-  ["flM2", "Flores colhidas por m² de bancada por semana", "flores por m²", "Média da colheita de 2026: 294 flores por m² por dia × 7"],
-  ["mudasM2", "Mudas por m² de bancada", "mudas por m²", "Uma planta por orifício, espaçamento de 0,25 m × 0,11 m (cultivo de 2026). Em 2025, com 0,20 m × 0,11 m (45,5 mudas por m²), as flores por área foram parecidas."],
+  ["flM2", "Flores colhidas por m² de bancada por semana", "flores por m²", "Média da colheita de 2026: 294 flores por m² por dia, multiplicadas por 7 dias"],
+  ["mudasM2", "Mudas por m² de bancada", "mudas por m²", "Uma planta por orifício, espaçamento de 0,25 m por 0,11 m (cultivo de 2026). Em 2025, com 0,20 m por 0,11 m (45,5 mudas por m²), as flores por área foram parecidas."],
   ["flHora", "Flores colhidas por hora, por pessoa", "flores por hora", "Média de seis sessões, com contagem de flores, 2026"]];
 const CUSTO_F = [
   ["muda", "Preço da muda", "R$", "Nota fiscal, 01/09/2026"],
@@ -669,7 +669,7 @@ let roundSais = 0;
 
 // ---------- Guia ----------
 const GUIA = [
-  ["Para que serve", ["Esta página ajuda o produtor a planejar o cultivo de torenia (Torenia fournieri), também chamada amor-perfeito-de-verão, em hidroponia NFT: quando transplantar e colher, que nutrientes os fertilizantes fornecem e quanto custa produzir. As contas são as mesmas da planilha \"Planejador da torenia em NFT\", feita com os resultados de dois cultivos em estufa em Porto Alegre, RS (2025 e 2026). Simulador baseado nos resultados da tese de doutorado de Vanessa Gabrielle Valente da Silva (Programa de Pós-Graduação em Fitotecnia, UFRGS), com dados de dois cultivos em Porto Alegre, RS, em 2025 e 2026.",
+  ["Para que serve", ["Esta página ajuda o produtor a planejar o cultivo de torenia (Torenia fournieri), também chamada amor-perfeito-de-verão, em hidroponia NFT: quando transplantar e colher, que nutrientes os fertilizantes fornecem e quanto custa produzir. As contas são as mesmas da planilha \"Planejador da torenia em NFT\". Simulador baseado nos resultados da tese de doutorado de Vanessa Gabrielle Valente da Silva (Programa de Pós-Graduação em Fitotecnia, UFRGS), com dados de dois cultivos em Porto Alegre, RS, em 2025 e 2026.",
     "EM FASE DE TESTE. As outras cidades são comparadas por simulação com dados de clima, sem cultivo fora de Porto Alegre, e os resultados podem ser discrepantes.",
     "O que você digita fica guardado só neste aparelho e não é enviado a ninguém."]],
   ["Autoria", ["Desenvolvido por Vanessa Gabrielle Valente da Silva, Engenheira Agrônoma, Doutoranda no Programa de Pós-Graduação em Fitotecnia da UFRGS.", "As rotinas de cálculo e a montagem foram feitas com auxílio do Claude (Anthropic), a partir dos dados e das decisões da autora. Nenhum dado foi criado pela ferramenta."]],
@@ -687,7 +687,7 @@ const GUIA = [
     "Ressalva da pesquisa: entre 50% e 125%, a produção não diferiu de forma detectável, mas a 50% os dados admitem perda de até 28,8% das flores, e a 50 e 75% as folhas novas amarelaram, com pH mais alto. Entre as testadas, a de 100% é a de menor risco; a de 75% ainda pede novo experimento. Os teores testados não são a exigência nutricional da torenia, que o estudo não determinou.",
     "Garantias: vêm de fotos dos rótulos (dez./2026), exceto as marcadas com *: Krista K e Krista MgS (páginas da Yara) e o enxofre do MultiMag 9 (página de loja). Confira sempre o rótulo do seu produto. A conta não mostra o efeito no pH, na condutividade elétrica e nos íons acompanhantes, nem o que vem da água."]],
   ["3. Área: como preencher", ["Digite quantas bandejas quer vender por semana e quantas flores vão em cada uma. Os outros valores são dos nossos cultivos: troque em \"Ver mais\" só se tiver os seus. A página mostra a área de bancada, as mudas e as horas de colheita por semana."]],
-  ["3. Área: como a conta é feita", ["Flores por semana = bandejas × flores em cada bandeja. Área de bancada em colheita = flores por semana ÷ 2.058 flores por m² por semana (média da colheita de 2026: 294 flores por m² por dia × 7). Mudas = área × 36,4 mudas por m² (uma planta por orifício, espaçamento de 0,25 m × 0,11 m, de 2026), arredondado para cima. Em 2025, com 0,20 m × 0,11 m (45,5 mudas por m²), as flores por área foram parecidas. Horas de colheita = flores por semana ÷ 1.324 flores por hora (média de seis sessões com contagem). No pico, a produção chegou a 604 flores por m² por dia, o dobro da média. Para ter flores toda semana, escalone os transplantes."]],
+  ["3. Área: como a conta é feita", ["Flores por semana = bandejas × flores em cada bandeja. Área de bancada em colheita = flores por semana ÷ 2.058 flores por m² por semana (média da colheita de 2026: 294 flores por m² por dia, multiplicadas por 7 dias). Mudas = área × 36,4 mudas por m² (uma planta por orifício, espaçamento de 0,25 m por 0,11 m, de 2026), arredondado para cima. Em 2025, com 0,20 m por 0,11 m (45,5 mudas por m²), as flores por área foram parecidas. Horas de colheita = flores por semana ÷ 1.324 flores por hora (média de seis sessões com contagem). No pico, a produção chegou a 604 flores por m² por dia, o dobro da média. Para ter flores toda semana, escalone os transplantes."]],
   ["4. Custo e margem: como preencher", ["Digite o preço que você recebe por flor (deixe em branco se ainda não sabe) e a perda até a venda (0% se vende no dia). Os custos iniciais são do cultivo de 2026: troque pelos seus em \"Ver mais\". A página mostra o custo de 1.000 flores e a margem bruta."]],
   ["4. Custo e margem: como a conta é feita", [
     "Custo de 1.000 flores, por item: mudas = preço da muda ÷ flores por planta × 1.000; sais = litros por planta × custo dos sais por 1.000 L ÷ 1.000 ÷ flores por planta × 1.000; energia = potência (W) × horas por dia × dias ÷ 1.000 ÷ plantas × tarifa ÷ flores por planta × 1.000; colheita e contagem = segundos por flor × 1.000 ÷ 3.600 × valor da hora; outras tarefas = minutos por dia × dias ÷ 60 × valor da hora ÷ (plantas × flores por planta) × 1.000. Com empregado contratado, a mão de obra recebe os encargos (45,59%, Conab). O total é arredondado em centavos.",
@@ -949,10 +949,10 @@ function renderColheita() {
   if (r.temOk) {
     const AI8 = r.luzCompleta;
     const pq = [
-      ["Dias até colher 80% das flores (referência: 69 dias, transplante em 15/09 em Porto Alegre)", e.Q > 365 ? "mais de 365" : String(e.Q), "✓ 62 a 76 · ! 55 a 61 ou 77 a 83 · ✗ menos de 55 ou mais de 83", e.T],
-      ["Temperatura média no primeiro mês (°C)", nf(e.R, 1), "✓ 16,8 a 20,0 · ! 14,0 a 16,7 ou acima de 20,0 · ✗ abaixo de 14,0", e.U],
-      ["Média das máximas durante a colheita (°C)", e.S === "-" ? "-" : nf(e.S, 1), "✓ Até 28,7 · ! 28,8 a 32,0 · ✗ acima de 32,0", e.V],
-      ["Luz do sol fora da estufa (MJ/m² por dia)", AI8 ? nf(e.AB, 1) : "sem dados", "✓ 12,9 a 28,8 · ! abaixo de 12,9 ou acima de 28,8", AI8 ? (e.AF === "parecida" ? 0 : 1) : null]];
+      ["Dias até colher 80% das flores (referência: 69 dias, transplante em 15/09 em Porto Alegre)", e.Q > 365 ? "Mais de 365" : String(e.Q), "✓ 62 a 76 · ! 55 a 61 ou 77 a 83 · ✗ Menos de 55 ou mais de 83", e.T],
+      ["Temperatura média no primeiro mês (°C)", nf(e.R, 1), "✓ 16,8 a 20,0 · ! 14,0 a 16,7 ou acima de 20,0 · ✗ Abaixo de 14,0", e.U],
+      ["Média das máximas durante a colheita (°C)", e.S === "-" ? "-" : nf(e.S, 1), "✓ Até 28,7 · ! 28,8 a 32,0 · ✗ Acima de 32,0", e.V],
+      ["Luz do sol fora da estufa (MJ/m² por dia)", AI8 ? nf(e.AB, 1) : "Sem dados", "✓ 12,9 a 28,8 · ! Abaixo de 12,9 ou acima de 28,8", AI8 ? (e.AF === "parecida" ? 0 : 1) : null]];
     extra.push(more("por que essa resposta", `<p>${esc(tx.resposta)}</p><p>${esc(tx.quer)}</p>
       <p class="s">Vale a pior das quatro respostas:</p><table><tbody>` +
       pq.map(p => `<tr><td>${esc(p[0])}<br><span class="s">${esc(p[2])}</span></td><td class="n"><b>${esc(p[1])}</b><br>${p[3] === null ? "" : `<span class="s">${LVL[p[3]]}</span>`}</td></tr>`).join("") +
