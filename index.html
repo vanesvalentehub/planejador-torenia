@@ -535,7 +535,7 @@ function nutrientes(D, linhas, estoque, limAmonio) {
     }
     avisos.push(["Faixa testada", dentro === 13
       ? "Todos os nutrientes ficaram dentro da faixa testada (50% a 125%). Dentro dela, a de 100% é a de menor risco (veja a ressalva acima)."
-      : (13 - dentro) + " nutriente(s) fora da faixa testada (50% a 125%). Fora dela, o efeito na torenia não foi testado. Veja a coluna Situação."]);
+      : ((13 - dentro) === 1 ? "1 nutriente ficou fora" : (13 - dentro) + " nutrientes ficaram fora") + " da faixa testada (50% a 125%). Fora dela, o efeito na torenia não foi testado. Veja a coluna Situação."]);
     avisos.push(["Solubilidade", naoDissolve > 0
       ? naoDissolve + " produto(s) não dissolvem no estoque de " + estoque + " vezes. Diminua a concentração do estoque."
       : "Nenhum produto passa da solubilidade aproximada da lista. Os que estão sem esse dado não foram conferidos."]);
@@ -595,7 +595,7 @@ const LVL = ["✓ Semelhante", "! Um pouco diferente", "✗ Muito diferente"];
 // Primeira letra maiúscula, depois de um símbolo (✓ ! ✗) se houver.
 const cap = s => String(s ?? "").replace(/^([✓!✗⚠·\s]*)(\p{Ll})/u, (m, a, b) => a + b.toUpperCase());
 // Ajustes de texto só na tela (o texto da planilha continua igual nas contas).
-const txtAviso = s => String(s ?? "").replace(/^(\d+) nutriente\(s\)/, (m, n) => n === "1" ? "1 nutriente" : n + " nutrientes").replace(" Veja a coluna Situação.", " Veja a tabela dos 13 nutrientes.");
+const txtAviso = s => String(s ?? "").replace(" Veja a coluna Situação.", " Veja a tabela dos 13 nutrientes.");
 const chip = (l, txt) => `<span class="chip v${l}">${esc(txt ?? LVL[l])}</span>`;
 const agLvl = ag => ag === "parecida" ? 0 : String(ag).startsWith("muito") ? 2 : 1;
 const agTxt = ag => (agLvl(ag) === 0 ? "✓ " : agLvl(ag) === 2 ? "✗ " : "! ") + cap(ag);
@@ -685,7 +685,7 @@ const GUIA = [
     "Cada nutriente, em mg/L = dose (g por 1.000 L) × garantia (% do produto) ÷ 100. O fósforo e o potássio vêm no rótulo como P2O5 e K2O, e às vezes o cálcio e o magnésio como CaO e MgO; a conta converte: P = P2O5 × 0,4364; K = K2O × 0,8301; Ca = CaO × 0,7147; Mg = MgO × 0,603. A página soma todos os produtos e compara com a solução testada a 100% (teores de nutrientes da solução a 100% usada nos cultivos). Fica \"dentro da faixa\" o nutriente entre 50% e 125% dessa solução, as concentrações testadas.",
     "Avisos: cálcio junto com sulfato ou fosfato pede dois estoques (A e B), porque juntos eles precipitam; o amônio é comparado com o limite escolhido, em % do N total (na solução testada, 12%); um produto não dissolve quando dose × concentração do estoque ÷ 1.000 passa da solubilidade aproximada da lista (a 20 °C). Custo = dose × preço por kg ÷ 1.000, em R$ por 1.000 L.",
     "Ressalva da pesquisa: entre 50% e 125%, a produção não diferiu de forma detectável, mas a 50% os dados admitem perda de até 28,8% das flores, e a 50 e 75% as folhas novas amarelaram, com pH mais alto. Entre as testadas, a de 100% é a de menor risco; a de 75% ainda pede novo experimento. Os teores testados não são a exigência nutricional da torenia, que o estudo não determinou.",
-    "Garantias: vêm de fotos dos rótulos (dez./2026), exceto as marcadas com *: Krista K e Krista MgS (páginas da Yara) e o enxofre do MultiMag 9 (página de loja). Confira sempre o rótulo do seu produto. A conta não mostra o efeito no pH, na condutividade elétrica e nos íons acompanhantes, nem o que vem da água."]],
+    "Garantias: vêm de fotos dos rótulos (dez./2026), exceto as do Krista K e do Krista MgS (páginas da Yara) e o enxofre do MultiMag 9 (página de loja). Confira sempre o rótulo do seu produto. A conta não mostra o efeito no pH, na condutividade elétrica e nos íons acompanhantes, nem o que vem da água."]],
   ["3. Área: como preencher", ["Digite quantas bandejas quer vender por semana e quantas flores vão em cada uma. Os outros valores são dos nossos cultivos: troque em \"Ver mais\" só se tiver os seus. A página mostra a área de bancada, as mudas e as horas de colheita por semana."]],
   ["3. Área: como a conta é feita", ["Flores por semana = bandejas × flores em cada bandeja. Área de bancada em colheita = flores por semana ÷ 2.058 flores por m² por semana (média da colheita de 2026: 294 flores por m² por dia, multiplicadas por 7 dias). Mudas = área × 36,4 mudas por m² (uma planta por orifício, espaçamento de 0,25 m por 0,11 m, de 2026), arredondado para cima. Em 2025, com 0,20 m por 0,11 m (45,5 mudas por m²), as flores por área foram parecidas. Horas de colheita = flores por semana ÷ 1.324 flores por hora (média de seis sessões com contagem). No pico, a produção chegou a 604 flores por m² por dia, o dobro da média. Para ter flores toda semana, escalone os transplantes."]],
   ["4. Custo e margem: como preencher", ["Digite o preço que você recebe por flor (deixe em branco se ainda não sabe) e a perda até a venda (0% se vende no dia). Os custos iniciais são do cultivo de 2026: troque pelos seus em \"Ver mais\". A página mostra o custo de 1.000 flores e a margem bruta."]],
@@ -1003,7 +1003,7 @@ function renderNut() {
     if (!p.nome || p.nome === "__novo__") { el.textContent = ""; return; }
     const l = r.porLinha[k++];
     const [avisos] = l.aviso.split(" Garantia: ");
-    const asterisco = l.prod && l.prod.origem.startsWith("*");
+    const asterisco = l.prod && /^Página/.test(l.prod.origem);
     const bits = [];
     if (l.custo !== "") bits.push(`Custo: ${rs(l.custo)} por 1.000 L.`);
     if (avisos && !avisos.startsWith("Garantia")) bits.push(avisos);
@@ -1040,7 +1040,7 @@ function nutMoreHtml(r) {
     <li><b>Água:</b> A água também fornece nutrientes e sais. A análise da água do local vem antes da formulação.</li>
     <li><b>Segurança:</b> Use luvas e óculos ao pesar e dissolver, como pede a ficha de segurança (FISPQ) de cada produto. O ácido bórico é classificado como tóxico para a reprodução, e o Rexolin CXK contém boro. O boro tem margem estreita entre falta e excesso: confira a dose duas vezes.</li>
     <li><b>Quem formula:</b> A formulação para cada propriedade cabe ao engenheiro agrônomo.</li></ul>`;
-  const lista = `<p class="s">Garantias em % do produto, de rótulos e de páginas de fabricantes e lojas, dez./2026; o * marca as que não vieram de rótulo. Solubilidade aproximada, a 20 °C.</p>` +
+  const lista = `<p class="s">Garantias em % do produto, de rótulos e de páginas de fabricantes e lojas, dez./2026; a origem de cada uma aparece ao lado. Solubilidade aproximada, a 20 °C.</p>` +
     allProds().map(p => `<p><b>${esc(p.nome)}</b> <span class="s">· ${esc(p.grupo)}</span><br><span class="s">${esc(p.g.map((v, i) => v ? GNOMES[i] + " " + String(v).replace(".", ",") + "%" : "").filter(Boolean).join("; "))}${p.sol ? `; solubilidade ${nf(p.sol, 0)} g/L` : ""}. ${esc(p.origem || "Cadastrada por você.")} ${esc(p.aviso)}</span></p>`).join("");
   return more("tabela dos 13 nutrientes", tab) + more("todos os avisos e ajustes", av) + more("cuidados ao trocar de produto", cuid) +
     more("lista de produtos e origem das garantias", lista);
