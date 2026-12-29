@@ -123,6 +123,7 @@ nav button{font-size:14px;min-height:48px;padding:6px 2px;white-space:nowrap}
 .vidbox{position:fixed;inset:0;z-index:50;background:#000000e6;display:flex;align-items:center;justify-content:center;padding:12px}
 .vidin{width:min(420px,100%);display:grid;gap:10px}
 .vidin video{width:100%;max-height:78vh;background:#000;border-radius:12px}
+.vlarga .vidin{width:min(960px,100%)}
 header .sub{margin:4px 0 0;color:#d9d6f6;font-size:15px}
 .hbtns{flex:none;display:grid;gap:6px;width:max-content;max-width:46vw}
 .hbtns .ajuda{font-size:14px;padding:0 12px;min-height:44px;white-space:normal;line-height:1.2}
@@ -1257,7 +1258,13 @@ function bind() {
   const step = d => { const i = TABS.indexOf(state.tab || TABS[0]); const t = TABS[Math.min(TABS.length - 1, Math.max(0, i + d))]; state.tab = t; save(); showTab(t, true); };
   if ($("prev")) $("prev").addEventListener("click", () => step(-1));
   $("ajudaBtn").addEventListener("click", abrirAjuda);
-  document.querySelectorAll("[data-video]").forEach(b => b.addEventListener("click", () => { $("vidBox").classList.remove("hide"); const v = $("vid"); v.play?.().catch(() => { }); $("vidFechar").focus(); }));
+  document.querySelectorAll("[data-video]").forEach(b => b.addEventListener("click", () => {
+    // Tela larga (computador): vídeo horizontal. Celular: vídeo vertical.
+    const larga = !!(window.matchMedia && window.matchMedia("(min-width: 960px)").matches);
+    const v = $("vid"), quer = larga ? "video-computador.mp4" : "video.mp4";
+    if (v.getAttribute("src") !== quer) v.setAttribute("src", quer);
+    $("vidBox").classList.toggle("vlarga", larga);
+    $("vidBox").classList.remove("hide"); v.play?.().catch(() => { }); $("vidFechar").focus(); }));
   const fecharVid = () => { const v = $("vid"); v.pause?.(); $("vidBox").classList.add("hide"); };
   $("vidFechar").addEventListener("click", fecharVid);
   $("vidBox").addEventListener("click", ev => { if (ev.target === $("vidBox")) fecharVid(); });
