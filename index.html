@@ -951,7 +951,7 @@ function renderColheita() {
     const pq = [
       ["Dias até colher 80% das flores (referência: 69 dias, transplante em 15/09 em Porto Alegre)", e.Q > 365 ? "mais de 365" : String(e.Q), "✓ 62 a 76 · ! 55 a 61 ou 77 a 83 · ✗ menos de 55 ou mais de 83", e.T],
       ["Temperatura média no primeiro mês (°C)", nf(e.R, 1), "✓ 16,8 a 20,0 · ! 14,0 a 16,7 ou acima de 20,0 · ✗ abaixo de 14,0", e.U],
-      ["Média das máximas durante a colheita (°C)", e.S === "-" ? "-" : nf(e.S, 1), "✓ até 28,7 · ! 28,8 a 32,0 · ✗ acima de 32,0", e.V],
+      ["Média das máximas durante a colheita (°C)", e.S === "-" ? "-" : nf(e.S, 1), "✓ Até 28,7 · ! 28,8 a 32,0 · ✗ acima de 32,0", e.V],
       ["Luz do sol fora da estufa (MJ/m² por dia)", AI8 ? nf(e.AB, 1) : "sem dados", "✓ 12,9 a 28,8 · ! abaixo de 12,9 ou acima de 28,8", AI8 ? (e.AF === "parecida" ? 0 : 1) : null]];
     extra.push(more("por que essa resposta", `<p>${esc(tx.resposta)}</p><p>${esc(tx.quer)}</p>
       <p class="s">Vale a pior das quatro respostas:</p><table><tbody>` +
@@ -959,7 +959,7 @@ function renderColheita() {
       `</tbody></table>
       <p class="s">Clima: ${esc(e.AM === "parecida" ? "parecido" : e.AM)}. Luz: ${AI8 ? esc(e.AF === "parecida" ? "parecida" : e.AF + " luz") : "sem dados"}. Comprimento do dia (efeito não testado): ${AI8 ? `${nf(e.AD, 1)} a ${nf(e.AE, 1)} horas` : "-"}; nos nossos cultivos, 11,5 a 13,9 horas.</p>
       <p class="s">Luz: a faixa considera as duas coberturas testadas, que deixaram passar 68% (2025) e 50% (2026). Não chega a ✗ muito diferente porque não testamos com que luz a torenia deixa de produzir; com pouca luz, ela forma menos botões e flores menores (Warner; Erwin, 2005). Comprimento do dia e umidade: o efeito não foi testado, e a página mostra o valor da cidade e o dos nossos cultivos, sem julgar. As datas usam só a temperatura.</p>`));
-    extra.push(more("épocas parecidas ao longo do ano", `<table><thead><tr><th>Transplante</th><th>dia 1</th><th>dia 15</th></tr></thead><tbody>` +
+    extra.push(more("épocas parecidas ao longo do ano", `<table><thead><tr><th>Transplante</th><th>Dia 1</th><th>Dia 15</th></tr></thead><tbody>` +
       MESC.map((m, i) => { const a = r.std[2 * i], b = r.std[2 * i + 1];
         return `<tr><td>${m}</td><td class="mark${agLvl(a.AG)}">${esc(agTxt(a.AG))}</td><td class="mark${agLvl(b.AG)}">${esc(agTxt(b.AG))}</td></tr>`; }).join("") +
       `</tbody></table><p class="s">✓ Temperatura e luz parecidas com as dos nossos cultivos. ! Ao menos uma delas um pouco diferente. ✗ Temperatura muito diferente. Só o transplante de setembro em Porto Alegre foi testado. A resposta não garante nem impede o cultivo: aquecimento ou sombreamento na estufa mudam a condição.</p>`));
